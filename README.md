@@ -6,7 +6,7 @@
 - API: [TheSportsDB](https://www.thesportsdb.com/api.php)
 - Contact: nguebouevan01@gmail.com
 - Demo video: (...)
-- Deployed application: (...)
+- Deployed application: (https://matchday-scout.onrender.com/)
 
 ## Getting started
 
