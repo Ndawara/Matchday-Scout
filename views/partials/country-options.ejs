@@ -1,0 +1,8 @@
+<%# Options for a country select. Expects: selected, groups [{ label, items }] %>
+<% groups.forEach(group => { %>
+    <optgroup label="<%= group.label %>">
+        <% group.items.forEach(name => { %>
+            <option value="<%= name %>" <%= selected === name ? "selected" : "" %>><%= name %></option>
+        <% }) %>
+    </optgroup>
+<% }) %>

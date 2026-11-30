@@ -1,0 +1,23 @@
+{
+  "name": "sportstracker",
+  "version": "2.0.0",
+  "description": "Multi-sport team tracker built with Express, EJS and MongoDB, using TheSportsDB API.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [],
+  "author": "Evan Noungon",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
+  }
+}

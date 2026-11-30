@@ -1,0 +1,7 @@
+<%# Club badge or a lettered placeholder. Expects: src (optional), name, size ("sm" | "md" | "lg") %>
+<% const px = { sm: 40, md: 48, lg: 88 }[locals.size] || 48; %>
+<% if (locals.src) { %>
+    <img class="badge badge--<%= locals.size || 'md' %>" src="<%= src %>" alt="" width="<%= px %>" height="<%= px %>" loading="lazy">
+<% } else { %>
+    <span class="badge badge--<%= locals.size || 'md' %> badge--empty" aria-hidden="true"><%= initials(name) %></span>
+<% } %>

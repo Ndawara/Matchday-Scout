@@ -1,0 +1,95 @@
+<%- include('partials/head', { title: team.name, active: 'teams' }) %>
+    <main id="main" class="container">
+        <% if (notice) { %><%- include('partials/notice', { notice }) %><% } %>
+
+        <p class="breadcrumb"><a href="/">Back to my teams</a></p>
+
+        <% if (team.banner) { %>
+            <img src="<%= team.banner %>" alt="" class="banner" loading="lazy">
+        <% } %>
+
+        <section class="section profile">
+            <%- include('partials/badge', { src: team.badge, name: team.name, size: 'lg' }) %>
+            <div class="profile__main">
+                <h1><%= team.name %></h1>
+                <dl class="facts">
+                    <div><dt>Sport</dt><dd><%= team.sport %></dd></div>
+                    <div><dt>Country</dt><dd><%= team.country %></dd></div>
+                    <div><dt>Status</dt><dd><%= team.priority %></dd></div>
+                    <div><dt>Playing style</dt><dd><%= team.tacticalTag %></dd></div>
+                    <div><dt>Competitions</dt><dd><%= [team.league, team.league2, team.league3].filter(Boolean).join(', ') %></dd></div>
+                    <div><dt>Stadium</dt><dd><%= team.stadium %> (capacity <%= team.stadiumCapacity %>)</dd></div>
+                    <div><dt>Founded</dt><dd><%= team.formedYear %></dd></div>
+                </dl>
+            </div>
+            <% if (team.jersey) { %>
+                <img src="<%= team.jersey %>" alt="Club kit" class="profile__kit" width="88" height="88" loading="lazy">
+            <% } %>
+        </section>
+
+        <section class="section" aria-labelledby="matches-title">
+            <h2 id="matches-title">Match history (<%= matches.length %>)</h2>
+            <p class="lead">Results from the league, national cups and continental competitions returned by the API.</p>
+
+            <dl class="stat-strip">
+                <div><dt>Played</dt><dd><%= record.played %></dd></div>
+                <div><dt>Wins</dt><dd><%= record.wins %></dd></div>
+                <div><dt>Draws</dt><dd><%= record.draws %></dd></div>
+                <div><dt>Losses</dt><dd><%= record.losses %></dd></div>
+                <div><dt>Scored / conceded</dt><dd><%= record.scored %> / <%= record.conceded %></dd></div>
+            </dl>
+
+            <% if (matches.length === 0) { %>
+                <p class="empty">The API returned no finished match for this team's current leagues.</p>
+            <% } else { %>
+                <div class="table-wrap">
+                    <table class="table table--stack">
+                        <caption class="visually-hidden">Finished matches, most recent first</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Result</th>
+                                <th scope="col">Date</th>
+                                <th scope="col" class="align-right">Home</th>
+                                <th scope="col" class="align-center">Score</th>
+                                <th scope="col">Away</th>
+                                <th scope="col">Competition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% matches.forEach(m => { %>
+                                <tr>
+                                    <td data-label="Result">
+                                        <% if (m.result) { %>
+                                            <span class="outcome outcome--<%= m.result.toLowerCase() %>" title="<%= { W: 'Win', D: 'Draw', L: 'Loss' }[m.result] %>"><%= m.result %></span>
+                                        <% } %>
+                                    </td>
+                                    <td data-label="Date"><%= m.dateEvent %></td>
+                                    <td data-label="Home" class="align-right"><%= m.strHomeTeam %></td>
+                                    <td data-label="Score" class="align-center"><span class="score"><%= m.intHomeScore %> - <%= m.intAwayScore %></span></td>
+                                    <td data-label="Away"><%= m.strAwayTeam %></td>
+                                    <td data-label="Competition"><%= m.strLeague %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+
+        <section class="section" aria-labelledby="report-title">
+            <h2 id="report-title">Scouting report</h2>
+            <form action="/update/<%= team._id %>" method="post" class="stack stack--narrow">
+                <%- include('partials/scouting-fields', {
+                    idPrefix: 'edit',
+                    current: { priority: team.priority, tacticalTag: team.tacticalTag, userNote: team.userNote }
+                }) %>
+                <div><button type="submit" class="btn">Save changes</button></div>
+            </form>
+        </section>
+
+        <section class="section" aria-labelledby="history-title">
+            <h2 id="history-title">Club history</h2>
+            <p class="prose"><%= team.description %></p>
+        </section>
+    </main>
+<%- include('partials/foot') %>

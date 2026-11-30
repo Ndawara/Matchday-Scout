@@ -1,0 +1,23 @@
+<%# Opens the document and renders the site header. Expects: title, active ("teams" | "compare" | "") %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Search sports teams, save them with your own scouting notes and compare their results.">
+    <title><%= title %> | Matchday Scout</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a href="/" class="wordmark">Matchday Scout</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="/" <%- locals.active === "teams" ? 'aria-current="page"' : "" %>>My teams</a>
+                <a href="/compare" <%- locals.active === "compare" ? 'aria-current="page"' : "" %>>Compare</a>
+            </nav>
+        </div>
+    </header>

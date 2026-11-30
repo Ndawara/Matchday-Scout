@@ -1,0 +1,2 @@
+<%# Expects: notice { type: "success" | "error" | "info", text } %>
+<p class="notice notice--<%= notice.type %>" role="<%= notice.type === 'error' ? 'alert' : 'status' %>"><%= notice.text %></p>

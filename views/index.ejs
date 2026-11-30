@@ -1,0 +1,167 @@
+<%- include('partials/head', { title: 'My teams', active: 'teams' }) %>
+    <main id="main" class="container">
+        <% if (notice) { %><%- include('partials/notice', { notice }) %><% } %>
+
+        <section class="section" aria-labelledby="search-title">
+            <h1 id="search-title">Find a team</h1>
+            <p class="lead">Type a full name, a nickname or an abbreviation: Barca, Bayern, Lakers, Chiefs or Yankees.</p>
+
+            <form action="/search" method="get" class="search-form">
+                <div class="field field--grow">
+                    <label for="q">Team name</label>
+                    <input id="q" type="text" name="q" value="<%= search ? search.query : '' %>" placeholder="Arsenal, Lakers, Chiefs" maxlength="80" required>
+                </div>
+                <div class="field">
+                    <label for="sport">Sport</label>
+                    <select id="sport" name="sport">
+                        <option value="ALL">All sports</option>
+                        <% options.sports.forEach(s => { %>
+                            <option value="<%= s.value %>" <%= search && search.sport === s.value ? "selected" : "" %>><%= s.label %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="country">Country</label>
+                    <select id="country" name="country">
+                        <option value="">All countries</option>
+                        <%- include('partials/country-options', {
+                            selected: search ? search.country : '',
+                            groups: [
+                                { label: 'Frequent choices', items: options.frequentCountries },
+                                { label: 'All countries, A to Z', items: options.countries }
+                            ]
+                        }) %>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Search</button>
+            </form>
+
+            <% if (search) { %>
+                <div class="results" aria-live="polite">
+                    <% if (search.message) { %><%- include('partials/notice', { notice: search.message }) %><% } %>
+
+                    <% if (search.results.length > 0) { %>
+                        <div class="section-head">
+                            <h2>Select the team to save (<%= search.results.length %> found)</h2>
+                            <a href="/">Clear results</a>
+                        </div>
+
+                        <ul class="result-list">
+                            <% search.results.forEach(item => { const club = item.team; %>
+                                <li class="result-item">
+                                    <%- include('partials/badge', { src: club.strBadge, name: club.strTeam, size: 'md' }) %>
+                                    <div class="result__body">
+                                        <h3><%= club.strTeam %></h3>
+                                        <p class="meta"><%= [club.strSport, club.strCountry, club.strLeague].filter(Boolean).join(', ') %></p>
+                                        <p class="meta">Stadium: <%= club.strStadium || 'N/A' %> (capacity <%= club.intStadiumCapacity || 'N/A' %>). Name similarity: <%= item.similarity %>%.</p>
+                                    </div>
+
+                                    <% if (item.savedId) { %>
+                                        <a class="result__saved" href="/team/<%= item.savedId %>">Already saved, open it</a>
+                                    <% } else { %>
+                                        <details class="save-box">
+                                            <summary>Save this team</summary>
+                                            <form action="/add" method="post" class="stack">
+                                                <input type="hidden" name="apiTeamId" value="<%= club.idTeam %>">
+                                                <%- include('partials/scouting-fields', {
+                                                    idPrefix: 'add-' + club.idTeam,
+                                                    current: { priority: options.priorities[0], tacticalTag: options.tacticalTags[0], userNote: '' }
+                                                }) %>
+                                                <button type="submit" class="btn">Save team</button>
+                                            </form>
+                                        </details>
+                                    <% } %>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    <% } %>
+                </div>
+            <% } %>
+        </section>
+
+        <section class="section" aria-labelledby="saved-title">
+            <div class="section-head">
+                <h2 id="saved-title">Saved teams (<%= teams.length %>)</h2>
+                <a href="/compare">Compare two teams</a>
+            </div>
+
+            <form action="/" method="get" class="filter-form">
+                <div class="field">
+                    <label for="f-sport">Sport</label>
+                    <select id="f-sport" name="sport">
+                        <option value="ALL">All sports</option>
+                        <% options.sports.forEach(s => { %>
+                            <option value="<%= s.value %>" <%= filters.sport === s.value ? "selected" : "" %>><%= s.label %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f-country">Country</label>
+                    <select id="f-country" name="country">
+                        <option value="ALL">All countries</option>
+                        <% savedCountries.forEach(c => { %>
+                            <option value="<%= c %>" <%= filters.country === c ? "selected" : "" %>><%= c %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f-priority">Status</label>
+                    <select id="f-priority" name="priority">
+                        <option value="ALL">All statuses</option>
+                        <% options.priorities.forEach(p => { %>
+                            <option value="<%= p %>" <%= filters.priority === p ? "selected" : "" %>><%= p %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn--secondary">Apply filters</button>
+                <a href="/" class="filter-form__reset">Reset</a>
+            </form>
+
+            <% if (teams.length === 0) { %>
+                <p class="empty">
+                    <%= totalCount === 0 ? "You have not saved any team yet. Use the search above to add one." : "No saved team matches these filters." %>
+                </p>
+            <% } else { %>
+                <div class="table-wrap">
+                    <table class="table table--stack">
+                        <caption class="visually-hidden">Saved teams</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Team</th>
+                                <th scope="col">Sport</th>
+                                <th scope="col">Country</th>
+                                <th scope="col">League</th>
+                                <th scope="col">Status</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% teams.forEach(team => { %>
+                                <tr>
+                                    <td class="table__primary">
+                                        <div class="team-cell">
+                                            <%- include('partials/badge', { src: team.badge, name: team.name, size: 'sm' }) %>
+                                            <div>
+                                                <a class="team-cell__name" href="/team/<%= team._id %>"><%= team.name %></a>
+                                                <% if (team.userNote) { %><p class="meta team-cell__note"><%= team.userNote %></p><% } %>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Sport"><%= team.sport %></td>
+                                    <td data-label="Country"><%= team.country %></td>
+                                    <td data-label="League"><%= team.league %></td>
+                                    <td data-label="Status"><%= team.priority %></td>
+                                    <td class="table__actions">
+                                        <form action="/delete/<%= team._id %>" method="post" data-confirm="Remove <%= team.name %> from your saved teams?">
+                                            <button type="submit" class="btn btn--danger btn--small">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+    </main>
+<%- include('partials/foot') %>

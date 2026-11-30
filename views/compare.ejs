@@ -1,0 +1,103 @@
+<%- include('partials/head', { title: 'Compare teams', active: 'compare' }) %>
+    <main id="main" class="container">
+        <section class="section" aria-labelledby="compare-title">
+            <h1 id="compare-title">Compare two teams</h1>
+            <p class="lead">Direct matches, recent form and club details side by side.</p>
+
+            <% if (allTeams.length < 2) { %>
+                <p class="empty">Save at least two teams first. <a href="/">Go to my teams</a>.</p>
+            <% } else { %>
+                <form action="/compare" method="get" class="search-form">
+                    <% [['team1Id', 'First team', team1], ['team2Id', 'Second team', team2]].forEach(([name, label, current]) => { %>
+                        <div class="field field--grow">
+                            <label for="<%= name %>"><%= label %></label>
+                            <select id="<%= name %>" name="<%= name %>">
+                                <% allTeams.forEach(t => { %>
+                                    <option value="<%= t._id %>" <%= current && current.id === t.id ? "selected" : "" %>><%= t.name %> (<%= t.sport %>, <%= t.country %>)</option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    <% }) %>
+                    <button type="submit" class="btn">Compare</button>
+                </form>
+            <% } %>
+        </section>
+
+        <% if (team1 && team2) { %>
+            <section class="section" aria-labelledby="table-title">
+                <h2 id="table-title">Side by side</h2>
+                <div class="table-wrap">
+                    <table class="table compare-table">
+                        <caption class="visually-hidden">Comparison of <%= team1.name %> and <%= team2.name %>. The leading value of each row is in bold.</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col"><span class="visually-hidden">Measure</span></th>
+                                <% [team1, team2].forEach(t => { %>
+                                    <th scope="col">
+                                        <div class="team-cell">
+                                            <%- include('partials/badge', { src: t.badge, name: t.name, size: 'sm' }) %>
+                                            <a class="team-cell__name" href="/team/<%= t._id %>"><%= t.name %></a>
+                                        </div>
+                                    </th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% rows.forEach(row => { %>
+                                <% if (row.group) { %>
+                                    <tr class="compare-table__group"><th scope="colgroup" colspan="3"><%= row.group %></th></tr>
+                                <% } else if (row.shared !== undefined) { %>
+                                    <tr>
+                                        <th scope="row"><%= row.label %></th>
+                                        <td colspan="2" class="align-center"><%= row.shared %></td>
+                                    </tr>
+                                <% } else { %>
+                                    <tr>
+                                        <th scope="row"><%= row.label %></th>
+                                        <td class="<%= row.better === 'a' ? 'is-leading' : '' %>"><%= row.a %></td>
+                                        <td class="<%= row.better === 'b' ? 'is-leading' : '' %>"><%= row.b %></td>
+                                    </tr>
+                                <% } %>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="section" aria-labelledby="h2h-title">
+                <h2 id="h2h-title">Direct matches (<%= h2hMatches.length %>)</h2>
+                <% if (h2hMatches.length === 0) { %>
+                    <p class="empty">
+                        The free API returned no direct match between <%= team1.name %> and <%= team2.name %>. Its history is limited, mostly for US leagues.
+                    </p>
+                <% } else { %>
+                    <div class="table-wrap">
+                        <table class="table table--stack">
+                            <caption class="visually-hidden">Direct matches, most recent first</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col" class="align-right">Home</th>
+                                    <th scope="col" class="align-center">Score</th>
+                                    <th scope="col">Away</th>
+                                    <th scope="col">Competition</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% h2hMatches.forEach(m => { %>
+                                    <tr>
+                                        <td data-label="Date"><%= m.dateEvent %></td>
+                                        <td data-label="Home" class="align-right"><%= m.strHomeTeam %></td>
+                                        <td data-label="Score" class="align-center"><span class="score"><%= m.intHomeScore %> - <%= m.intAwayScore %></span></td>
+                                        <td data-label="Away"><%= m.strAwayTeam %></td>
+                                        <td data-label="Competition"><%= m.strLeague %></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        <% } %>
+    </main>
+<%- include('partials/foot') %>

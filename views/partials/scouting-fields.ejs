@@ -1,0 +1,24 @@
+<%# Fields shared by the save form and the update form.
+    Expects: idPrefix, current { priority, tacticalTag, userNote } %>
+<div class="form-row">
+    <div class="field">
+        <label for="<%= idPrefix %>-priority">Status</label>
+        <select id="<%= idPrefix %>-priority" name="priority">
+            <% options.priorities.forEach(value => { %>
+                <option value="<%= value %>" <%= current.priority === value ? "selected" : "" %>><%= value %></option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="field">
+        <label for="<%= idPrefix %>-tag">Playing style</label>
+        <select id="<%= idPrefix %>-tag" name="tacticalTag">
+            <% options.tacticalTags.forEach(value => { %>
+                <option value="<%= value %>" <%= current.tacticalTag === value ? "selected" : "" %>><%= value %></option>
+            <% }) %>
+        </select>
+    </div>
+</div>
+<div class="field">
+    <label for="<%= idPrefix %>-note">Note or prediction</label>
+    <input id="<%= idPrefix %>-note" type="text" name="userNote" value="<%= current.userNote || '' %>" maxlength="<%= options.noteMaxLength %>">
+</div>
